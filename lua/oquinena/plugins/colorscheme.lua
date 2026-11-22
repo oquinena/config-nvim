@@ -38,6 +38,12 @@ return {
     lazy = false,
     priority = 999, -- after both colorschemes are set up
     config = function()
+      -- No dark-notify binary (e.g. on Linux): pick the scheme from
+      -- 'background' once instead of following the OS appearance.
+      if vim.fn.executable("dark-notify") == 0 then
+        vim.cmd.colorscheme(vim.o.background == "light" and "rose-pine" or "nord")
+        return
+      end
       require("dark_notify").run({
         schemes = { light = "rose-pine", dark = "nord" },
       })

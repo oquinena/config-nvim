@@ -4,7 +4,8 @@
 -- starship (the `palette =` line, rewritten by the switcher agent) and Claude
 -- Code (`"theme": "auto"`).
 --
--- Rose Pine Dawn in light, Nord in dark. dark_notify sets
+-- Rose Pine Dawn in light, Basalt Shore (colors/basalt-shore.lua, Rex's
+-- built-in theme via mini.base16) in dark. dark_notify sets
 -- vim.o.background and loads the matching colorscheme when macOS flips, so
 -- the switch is live with no restart.
 return {
@@ -21,14 +22,7 @@ return {
     end,
   },
 
-  {
-    "gbprod/nord.nvim",
-    lazy = false,
-    priority = 1000,
-    config = function()
-      require("nord").setup({})
-    end,
-  },
+  { "nvim-mini/mini.base16", lazy = false, priority = 1000 },
 
   {
     -- Watches the macOS appearance, sets vim.o.background and loads the
@@ -41,11 +35,11 @@ return {
       -- No dark-notify binary (e.g. on Linux): pick the scheme from
       -- 'background' once instead of following the OS appearance.
       if vim.fn.executable("dark-notify") == 0 then
-        vim.cmd.colorscheme(vim.o.background == "light" and "rose-pine" or "nord")
+        vim.cmd.colorscheme(vim.o.background == "light" and "rose-pine" or "basalt-shore")
         return
       end
       require("dark_notify").run({
-        schemes = { light = "rose-pine", dark = "nord" },
+        schemes = { light = "rose-pine", dark = "basalt-shore" },
       })
     end,
   },

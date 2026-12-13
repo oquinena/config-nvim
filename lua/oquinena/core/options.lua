@@ -41,6 +41,22 @@ opt.guifont = "Fira Code:h14"
 -- clipboard
 opt.clipboard:append("unnamedplus") -- use system clipboard as default register
 
+-- Remote (Rex sets no SSH_TTY, so nvim won't auto-pick OSC 52): copy goes to
+-- the local terminal's clipboard via OSC 52. Paste reads nvim's own register,
+-- since many terminals block OSC 52 reads and nvim would hang waiting.
+-- macOS keeps its native pbcopy/pbpaste provider.
+if (vim.env.REX_BLOCK or vim.env.SSH_TTY) and vim.fn.has("mac") == 0 then
+  local osc52 = require("vim.ui.clipboard.osc52")
+  local function paste()
+    return { vim.fn.split(vim.fn.getreg(""), "\n"), vim.fn.getregtype("") }
+  end
+  vim.g.clipboard = {
+    name = "OSC 52",
+    copy = { ["+"] = osc52.copy("+"), ["*"] = osc52.copy("*") },
+    paste = { ["+"] = paste, ["*"] = paste },
+  }
+end
+
 -- split windows
 opt.splitright = true -- split vertical window to the right
 opt.splitbelow = true -- split horizontal window to the bottom
